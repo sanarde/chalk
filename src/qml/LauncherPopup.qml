@@ -11,7 +11,7 @@ PopupWindow {
     readonly property int visibleRows: 7
 
     cardWidth: 480
-    contentHeight: 56 + 1 + (apps.count > 0 ? Math.min(apps.count, visibleRows) * rowHeight + 16 : 72)
+    contentHeight: 56 + 1 + (apps.count > 0 ? Math.min(apps.count, visibleRows) * rowHeight + 16 : 168)
 
     function activate(row) {
         if (apps.launch(row))
@@ -143,15 +143,14 @@ PopupWindow {
                 pressed: hover.pressed
             }
 
-            Rectangle {
+            Avatar {
                 id: badge
 
                 x: 12
                 anchors.verticalCenter: parent.verticalCenter
-                width: 40
-                height: 40
-                radius: 20
+                text: appImage.status !== Image.Ready ? row.name.charAt(0).toUpperCase() : ""
                 color: Theme.primaryContainer
+                contentColor: Theme.onPrimaryContainer
 
                 Image {
                     id: appImage
@@ -161,14 +160,6 @@ PopupWindow {
                     height: 28
                     sourceSize: Qt.size(56, 56)
                     source: row.icon.length > 0 ? "image://appicon/" + row.icon : ""
-                }
-
-                Text {
-                    anchors.centerIn: parent
-                    visible: appImage.status !== Image.Ready
-                    text: row.name.charAt(0).toUpperCase()
-                    font.pixelSize: Tokens.titleMedium
-                    color: Theme.onPrimaryContainer
                 }
             }
 
@@ -208,13 +199,12 @@ PopupWindow {
         }
     }
 
-    Text {
+    EmptyState {
         anchors.top: rule.bottom
         anchors.topMargin: 24
         anchors.horizontalCenter: parent.horizontalCenter
         visible: apps.count === 0
-        text: qsTr("No applications found")
-        font.pixelSize: Tokens.bodyLarge
-        color: Theme.onSurfaceVariant
+        icon: "search"
+        title: qsTr("No applications found")
     }
 }

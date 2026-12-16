@@ -208,12 +208,11 @@ PopupWindow {
             width: parent.width
             height: 192
 
-            Text {
+            EmptyState {
                 anchors.centerIn: parent
                 visible: !popup.notifications || popup.notifications.count === 0
-                text: qsTr("No notifications")
-                font.pixelSize: Tokens.bodyLarge
-                color: Theme.onSurfaceVariant
+                icon: "notifications_off"
+                title: qsTr("No notifications")
             }
 
             ListView {
