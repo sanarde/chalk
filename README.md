@@ -58,7 +58,7 @@ The dock at the bottom shows the pinned applications and the running ones of the
 pinned=firefox, org.sanar.Files, foot
 ```
 
-Each name is a desktop file id, with or without `.desktop`. A click focuses the window of a running application or starts a pinned one. Without Slate the dock shows only the pinned applications.
+Each name is a desktop file id, with or without `.desktop`. The round button on the left opens the application launcher. A click focuses the window of a running application or starts a pinned one. Without Slate the dock shows only the pinned applications.
 
 Chalk owns `org.freedesktop.Notifications`. If another daemon holds the name, Chalk prints a warning and does not take it. Check with `notify-send -a Name "Title" "Body"`.
 
