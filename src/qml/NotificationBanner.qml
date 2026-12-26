@@ -112,22 +112,14 @@ Window {
             }
         }
 
-        Rectangle {
+        Avatar {
             id: badge
 
             x: 16
             y: 16
-            width: 40
-            height: 40
-            radius: 20
+            icon: banner.critical ? "error" : "info"
             color: banner.critical ? Theme.errorContainer : Theme.primaryContainer
-
-            Icon {
-                anchors.centerIn: parent
-                name: banner.critical ? "error" : "info"
-                color: banner.critical ? Theme.onErrorContainer : Theme.onPrimaryContainer
-                font.pixelSize: 24
-            }
+            contentColor: banner.critical ? Theme.onErrorContainer : Theme.onPrimaryContainer
         }
 
         Column {
@@ -206,11 +198,12 @@ Window {
             Repeater {
                 model: actionRow.named
 
-                PillButton {
+                Button {
                     required property var modelData
 
+                    implicitHeight: 32
+                    tonal: true
                     text: modelData.label
-                    textColor: Theme.primary
                     onClicked: banner.store.invoke(banner.shownData.id, modelData.key)
                 }
             }
