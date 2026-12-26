@@ -9,6 +9,7 @@ PopupWindow {
 
     required property QuickSettings settings
     required property NotificationStore notifications
+    property date now: new Date()
 
     alignRight: true
     contentHeight: content.implicitHeight + 32
@@ -21,6 +22,14 @@ PopupWindow {
         return settings.volume < 0.5 ? "volume_down" : "volume_up"
     }
 
+    Timer {
+        interval: 1000
+        running: popup.shown
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: popup.now = new Date()
+    }
+
     Column {
         id: content
 
@@ -31,71 +40,65 @@ PopupWindow {
 
         Item {
             width: parent.width
-            height: 40
-            visible: popup.settings.batteryPercent >= 0
+            height: 56
 
-            Icon {
-                id: batteryIcon
-
+            Column {
+                anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                name: "battery_full"
-                color: Theme.onSurface
-                font.pixelSize: 24
+
+                Text {
+                    text: Qt.formatTime(popup.now, "HH:mm")
+                    font: Type.headline
+                    color: Theme.onSurface
+                }
+
+                Text {
+                    text: Qt.locale().toString(popup.now, "ddd, d MMM")
+                    font: Type.body
+                    color: Theme.onSurfaceVariant
+                }
             }
 
-            Text {
-                anchors.left: batteryIcon.right
-                anchors.leftMargin: 8
+            Rectangle {
+                visible: popup.settings.batteryPercent >= 0
+                anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                text: popup.settings.batteryPercent + "%" + (popup.settings.batteryCharging ? "  " + qsTr("Charging") : "")
-                font.pixelSize: Tokens.titleMedium
-                color: Theme.onSurface
+                width: batteryRow.implicitWidth + 24
+                height: 32
+                radius: 16
+                color: Theme.secondaryContainer
+
+                Row {
+                    id: batteryRow
+
+                    anchors.centerIn: parent
+                    spacing: 6
+
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "battery_full"
+                        filled: popup.settings.batteryCharging
+                        color: Theme.onSecondaryContainer
+                        font.pixelSize: 20
+                    }
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: popup.settings.batteryPercent + "%"
+                        font: Type.label
+                        color: Theme.onSecondaryContainer
+                    }
+                }
             }
         }
 
-        Grid {
+        Slider {
             width: parent.width
-            columns: 2
-            spacing: 8
-
-            QuickTile {
-                width: (parent.width - 8) / 2
-                visible: popup.settings.wifiAvailable
-                icon: popup.settings.wifiEnabled ? "wifi" : "wifi_off"
-                title: qsTr("Wi-Fi")
-                subtitle: !popup.settings.wifiEnabled ? qsTr("Off")
-                    : (popup.settings.wifiName || qsTr("Not connected"))
-                checked: popup.settings.wifiEnabled
-                onClicked: popup.settings.setWifiEnabled(!popup.settings.wifiEnabled)
-            }
-
-            QuickTile {
-                width: (parent.width - 8) / 2
-                icon: popup.notifications.doNotDisturb ? "notifications_off" : "notifications"
-                title: qsTr("Do not disturb")
-                subtitle: popup.notifications.doNotDisturb ? qsTr("On") : qsTr("Off")
-                checked: popup.notifications.doNotDisturb
-                onClicked: popup.notifications.doNotDisturb = !popup.notifications.doNotDisturb
-            }
-
-            QuickTile {
-                width: (parent.width - 8) / 2
-                icon: Theme.dark ? "dark_mode" : "light_mode"
-                title: qsTr("Dark theme")
-                subtitle: Theme.dark ? qsTr("On") : qsTr("Off")
-                checked: Theme.dark
-                onClicked: Theme.mode = Theme.dark ? Theme.Light : Theme.Dark
-            }
-
-            QuickTile {
-                width: (parent.width - 8) / 2
-                visible: popup.settings.audioAvailable
-                icon: popup.settings.muted ? "volume_off" : "volume_up"
-                title: qsTr("Sound")
-                subtitle: popup.settings.muted ? qsTr("Muted") : Math.round(popup.settings.volume * 100) + "%"
-                checked: !popup.settings.muted
-                onClicked: popup.settings.toggleMute()
-            }
+            visible: popup.settings.brightnessAvailable
+            icon: "brightness_medium"
+            label: qsTr("Brightness")
+            value: popup.settings.brightness
+            onMoved: value => popup.settings.setBrightness(value)
         }
 
         Slider {
@@ -107,13 +110,49 @@ PopupWindow {
             onMoved: value => popup.settings.setVolume(value)
         }
 
-        Slider {
-            width: parent.width
-            visible: popup.settings.brightnessAvailable
-            icon: "brightness_medium"
-            label: qsTr("Brightness")
-            value: popup.settings.brightness
-            onMoved: value => popup.settings.setBrightness(value)
+        Row {
+            spacing: 8
+
+            QuickTile {
+                width: content.width - 72
+                visible: popup.settings.wifiAvailable
+                icon: popup.settings.wifiEnabled ? "wifi" : "wifi_off"
+                title: qsTr("Wi-Fi")
+                subtitle: !popup.settings.wifiEnabled ? qsTr("Off")
+                    : (popup.settings.wifiName || qsTr("Not connected"))
+                checked: popup.settings.wifiEnabled
+                onClicked: popup.settings.setWifiEnabled(!popup.settings.wifiEnabled)
+            }
+
+            QuickTile {
+                compact: true
+                visible: popup.settings.audioAvailable
+                icon: popup.settings.muted ? "volume_off" : "volume_up"
+                title: qsTr("Sound")
+                checked: !popup.settings.muted
+                onClicked: popup.settings.toggleMute()
+            }
+        }
+
+        Row {
+            spacing: 8
+
+            QuickTile {
+                compact: true
+                icon: popup.notifications.doNotDisturb ? "notifications_off" : "notifications"
+                title: qsTr("Do not disturb")
+                checked: popup.notifications.doNotDisturb
+                onClicked: popup.notifications.doNotDisturb = !popup.notifications.doNotDisturb
+            }
+
+            QuickTile {
+                width: content.width - 72
+                icon: Theme.dark ? "dark_mode" : "light_mode"
+                title: qsTr("Dark theme")
+                subtitle: Theme.dark ? qsTr("On") : qsTr("Off")
+                checked: Theme.dark
+                onClicked: Theme.mode = Theme.dark ? Theme.Light : Theme.Dark
+            }
         }
     }
 }
