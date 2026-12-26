@@ -18,6 +18,8 @@ Desktop shell of SanarDE.
 
 ![Quick settings](docs/screenshots/quick-settings.png)
 
+![Dock](docs/screenshots/dock.png)
+
 ## Dependencies
 
 - Qt 6.8 or newer (Core, Gui, Quick, Network)
@@ -48,6 +50,15 @@ Start `chalk` after the session has started, for example with `exec-once = chalk
 `QT_QPA_PLATFORM` chooses between X11 (`xcb`) and Wayland (`wayland`), the default follows the session. On Wayland Chalk uses `wlr-layer-shell` through its own plugin, `chalk-layer-shell`, which is found next to the binary in `plugins` or in the Qt plugin directory after `cmake --install`.
 
 `chalk --calendar` and `chalk --launcher` open the calendar or the launcher at start.
+
+The dock at the bottom shows the pinned applications and the running ones of the current workspace. Pinned applications are read at start from `$XDG_CONFIG_HOME/chalk/dock.conf`:
+
+```ini
+[Dock]
+pinned=firefox, org.sanar.Files, foot
+```
+
+Each name is a desktop file id, with or without `.desktop`. A click focuses the window of a running application or starts a pinned one. Without Slate the dock shows only the pinned applications.
 
 Chalk owns `org.freedesktop.Notifications`. If another daemon holds the name, Chalk prints a warning and does not take it. Check with `notify-send -a Name "Title" "Body"`.
 
