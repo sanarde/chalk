@@ -114,7 +114,7 @@ void PanelShell::show()
                        | Qt::WindowStaysOnTopHint);
 
     const bool wayland = QGuiApplication::platformName() == QLatin1String("wayland");
-    if (m_kind == Banner) {
+    if (m_kind == Banner || m_kind == Dock) {
         const QSize size = m_window->size();
         if (wayland) {
             m_window->setFlags(Qt::Window | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint
@@ -124,8 +124,8 @@ void PanelShell::show()
         } else {
             m_window->setFlags(Qt::ToolTip | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint
                                | Qt::WindowDoesNotAcceptFocus);
-            m_window->setGeometry(area.center().x() - size.width() / 2, area.top() + m_margin, size.width(),
-                                  size.height());
+            const int y = m_kind == Dock ? area.bottom() + 1 - size.height() - m_margin : area.top() + m_margin;
+            m_window->setGeometry(area.center().x() - size.width() / 2, y, size.width(), size.height());
         }
         m_window->show();
         return;
@@ -194,6 +194,14 @@ void PanelShell::placeOnWayland()
         panel.height = m_window->height();
         panel.marginTop = m_margin;
         panel.exclusive = 0;
+        panel.keyboard = PanelProperties::KeyboardNone;
+    } else if (m_kind == Dock) {
+        panel.layer = PanelProperties::Top;
+        panel.anchors = PanelProperties::AnchorBottom;
+        panel.width = m_window->width();
+        panel.height = m_window->height();
+        panel.marginBottom = m_margin;
+        panel.exclusive = m_window->height() + m_margin;
         panel.keyboard = PanelProperties::KeyboardNone;
     } else if (m_kind == Overlay) {
         panel.layer = PanelProperties::Overlay;

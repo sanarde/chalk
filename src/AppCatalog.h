@@ -43,9 +43,11 @@ public:
     int total() const;
 
     void setEntries(const QList<AppEntry> &entries);
+    const QList<AppEntry> &entries() const { return m_all; }
 
     Q_INVOKABLE void reload();
     Q_INVOKABLE bool launch(int row);
+    Q_INVOKABLE bool launchApp(const QString &id);
 
     static AppEntry parseDesktopFile(const QString &id, const QString &text, const QStringList &languages,
                                      const QStringList &desktops, bool *visible);
@@ -61,6 +63,7 @@ signals:
 
 private:
     void applyFilter();
+    static bool start(const AppEntry &entry);
 
     QList<AppEntry> m_all;
     QList<AppEntry> m_shown;

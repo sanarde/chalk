@@ -330,7 +330,21 @@ bool AppCatalog::launch(int row)
 {
     if (row < 0 || row >= m_shown.size())
         return false;
-    const QStringList parts = commandLine(m_shown.at(row).exec);
+    return start(m_shown.at(row));
+}
+
+bool AppCatalog::launchApp(const QString &id)
+{
+    for (const AppEntry &entry : std::as_const(m_all)) {
+        if (entry.id == id)
+            return start(entry);
+    }
+    return false;
+}
+
+bool AppCatalog::start(const AppEntry &entry)
+{
+    const QStringList parts = commandLine(entry.exec);
     if (parts.isEmpty())
         return false;
     return QProcess::startDetached(parts.first(), parts.mid(1));

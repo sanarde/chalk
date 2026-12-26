@@ -22,7 +22,7 @@ public:
     enum Edge { Top, Bottom };
     Q_ENUM(Edge)
 
-    enum Kind { Panel, Overlay, Banner };
+    enum Kind { Panel, Overlay, Banner, Dock };
     Q_ENUM(Kind)
 
     explicit PanelShell(QObject *parent = nullptr);

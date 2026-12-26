@@ -9,6 +9,8 @@ qt_add_qml_module(chalk
     VERSION 1.0
     QML_FILES
         qml/Bar.qml
+        qml/DockBar.qml
+        qml/DockItem.qml
         qml/PopupWindow.qml
         qml/CalendarPopup.qml
         qml/LauncherPopup.qml
@@ -21,6 +23,8 @@ qt_add_qml_module(chalk
     SOURCES
         AppCatalog.h
         AppCatalog.cpp
+        Dock.h
+        Dock.cpp
         AppIconProvider.h
         AppIconProvider.cpp
         NotificationStore.h

@@ -54,6 +54,10 @@ Window {
         notifications: notifications
     }
 
+    DockBar {
+        client: slate
+    }
+
     LauncherPopup {
         id: launcherPopup
 
