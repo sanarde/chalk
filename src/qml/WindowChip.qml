@@ -3,7 +3,7 @@
 import QtQuick
 import Sanar.Style
 
-Rectangle {
+Pressable {
     id: chip
 
     required property string title
@@ -12,14 +12,11 @@ Rectangle {
     required property bool focused
     required property bool minimized
 
-    signal clicked
-
     implicitWidth: 168
     height: 32
     radius: Tokens.cornerSmall
+    hoverColor: Qt.alpha(chip.focused ? Theme.onSecondaryContainer : Theme.onSurface, Tokens.hoverOpacity)
     color: focused ? Theme.secondaryContainer : "transparent"
-    border.width: focused ? 0 : 1
-    border.color: Theme.outline
     opacity: minimized ? 0.6 : 1
     activeFocusOnTab: true
 
@@ -28,12 +25,18 @@ Rectangle {
     Accessible.checked: focused
     Accessible.onPressAction: chip.clicked()
 
+    Rectangle {
+        anchors.fill: parent
+        radius: parent.radius
+        color: "transparent"
+        border.width: chip.focused ? 0 : 1
+        border.color: Theme.outline
+    }
+
     StateLayer {
         anchors.fill: parent
         radius: parent.radius
         color: chip.focused ? Theme.onSecondaryContainer : Theme.onSurface
-        hovered: hover.hovered
-        pressed: tap.pressed
         focused: chip.activeFocus
     }
 
@@ -83,16 +86,6 @@ Rectangle {
         font.pixelSize: Tokens.labelLarge
         font.weight: Font.Medium
         color: chip.focused ? Theme.onSecondaryContainer : Theme.onSurface
-    }
-
-    HoverHandler {
-        id: hover
-    }
-
-    TapHandler {
-        id: tap
-
-        onTapped: chip.clicked()
     }
 
     Keys.onReturnPressed: chip.clicked()

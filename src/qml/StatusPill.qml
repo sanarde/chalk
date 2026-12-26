@@ -3,18 +3,17 @@
 import QtQuick
 import Sanar.Style
 
-Rectangle {
+Pressable {
     id: pill
 
     required property var settings
     required property bool quiet
     property bool highlighted: false
 
-    signal clicked
-
     implicitWidth: row.implicitWidth + 24
     implicitHeight: 32
     radius: height / 2
+    hoverColor: Qt.alpha(Theme.onSurface, Tokens.hoverOpacity)
     color: highlighted ? Theme.secondaryContainer : "transparent"
     activeFocusOnTab: true
 
@@ -25,8 +24,6 @@ Rectangle {
     StateLayer {
         anchors.fill: parent
         radius: parent.radius
-        hovered: hover.hovered
-        pressed: tap.pressed
         focused: pill.activeFocus
     }
 
@@ -76,18 +73,6 @@ Rectangle {
                 color: Theme.onSurface
             }
         }
-    }
-
-    HoverHandler {
-        id: hover
-
-        cursorShape: Qt.PointingHandCursor
-    }
-
-    TapHandler {
-        id: tap
-
-        onTapped: pill.clicked()
     }
 
     Keys.onReturnPressed: pill.clicked()

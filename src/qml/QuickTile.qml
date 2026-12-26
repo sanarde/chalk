@@ -3,20 +3,21 @@
 import QtQuick
 import Sanar.Style
 
-Rectangle {
+Pressable {
     id: tile
 
     property string icon
     property string title
     property string subtitle
     property bool checked: false
+    property bool compact: false
+    readonly property color contentColor: checked ? Theme.onPrimary : Theme.onSurface
 
-    signal clicked
-
-    implicitWidth: 156
+    implicitWidth: compact ? 64 : 156
     implicitHeight: 64
     radius: height / 2
-    color: checked ? Theme.primaryContainer : Theme.surfaceHighest
+    hoverColor: Qt.alpha(contentColor, Tokens.hoverOpacity)
+    color: checked ? Theme.primary : Theme.surfaceHighest
     activeFocusOnTab: true
 
     Accessible.role: Accessible.CheckBox
@@ -28,24 +29,23 @@ Rectangle {
     StateLayer {
         anchors.fill: parent
         radius: parent.radius
-        color: tile.checked ? Theme.onPrimaryContainer : Theme.onSurface
-        hovered: hover.hovered
-        pressed: tap.pressed
+        color: tile.contentColor
         focused: tile.activeFocus
     }
 
     Icon {
         id: glyph
 
-        x: 16
+        x: tile.compact ? (tile.width - width) / 2 : 16
         anchors.verticalCenter: parent.verticalCenter
         name: tile.icon
         filled: tile.checked
-        color: tile.checked ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
+        color: tile.checked ? Theme.onPrimary : Theme.onSurfaceVariant
         font.pixelSize: 24
     }
 
     Column {
+        visible: !tile.compact
         anchors.left: glyph.right
         anchors.leftMargin: 12
         anchors.right: parent.right
@@ -58,7 +58,7 @@ Rectangle {
             text: tile.title
             font.pixelSize: Tokens.labelLarge
             font.weight: Font.Medium
-            color: tile.checked ? Theme.onPrimaryContainer : Theme.onSurface
+            color: tile.contentColor
         }
 
         Text {
@@ -66,20 +66,8 @@ Rectangle {
             elide: Text.ElideRight
             text: tile.subtitle
             font.pixelSize: Tokens.labelMedium
-            color: tile.checked ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
+            color: tile.checked ? Theme.onPrimary : Theme.onSurfaceVariant
         }
-    }
-
-    HoverHandler {
-        id: hover
-
-        cursorShape: Qt.PointingHandCursor
-    }
-
-    TapHandler {
-        id: tap
-
-        onTapped: tile.clicked()
     }
 
     Keys.onReturnPressed: tile.clicked()
