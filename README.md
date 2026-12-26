@@ -10,6 +10,14 @@
 
 Desktop shell of SanarDE.
 
+![Calendar and notification history](docs/screenshots/calendar.png)
+
+![Application launcher](docs/screenshots/launcher.png)
+
+![Notification banner](docs/screenshots/notification.png)
+
+![Quick settings](docs/screenshots/quick-settings.png)
+
 ## Dependencies
 
 - Qt 6.8 or newer (Core, Gui, Quick, Network)
