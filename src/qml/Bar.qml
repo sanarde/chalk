@@ -56,6 +56,7 @@ Window {
 
     DockBar {
         client: slate
+        onLauncherRequested: launcherPopup.toggle()
     }
 
     LauncherPopup {

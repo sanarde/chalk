@@ -10,8 +10,10 @@ Window {
     required property SlateClient client
     readonly property bool onWayland: Qt.platform.pluginName === "wayland"
 
-    width: row.implicitWidth + 16
-    height: 72
+    signal launcherRequested
+
+    width: row.implicitWidth + 24
+    height: 80
     color: onWayland ? "transparent" : Theme.surfaceHigh
     title: "Chalk dock"
     visible: false
@@ -23,7 +25,7 @@ Window {
             hide()
     }
 
-    onVisibleChanged: if (visible && !onWayland) shell.roundCorners(Tokens.cornerExtraLarge)
+    onVisibleChanged: if (visible && !onWayland) shell.roundCorners(height / 2)
 
     AppCatalog {
         id: catalog
@@ -49,8 +51,10 @@ Window {
 
     Rectangle {
         anchors.fill: parent
-        radius: Tokens.cornerExtraLarge
+        radius: height / 2
         color: Theme.surfaceHigh
+        border.width: 1
+        border.color: Theme.outlineVariant
         visible: dockBar.onWayland
     }
 
@@ -58,7 +62,28 @@ Window {
         id: row
 
         anchors.centerIn: parent
-        spacing: 4
+        spacing: 8
+
+        Pressable {
+            width: 56
+            height: 56
+            radius: width / 2
+            color: Theme.primary
+            hoverColor: Qt.alpha(Theme.onPrimary, Tokens.hoverOpacity)
+            activeFocusOnTab: true
+            onClicked: dockBar.launcherRequested()
+
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Applications")
+            Accessible.onPressAction: clicked()
+
+            Icon {
+                anchors.centerIn: parent
+                name: "grid_view"
+                color: Theme.onPrimary
+                font.pixelSize: 28
+            }
+        }
 
         Repeater {
             model: dock

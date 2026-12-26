@@ -14,8 +14,8 @@ Pressable {
     implicitWidth: 56
     implicitHeight: 56
     radius: width / 2
-    color: focused ? Theme.secondaryContainer : "transparent"
-    hoverColor: Qt.alpha(focused ? Theme.onSecondaryContainer : Theme.onSurface, Tokens.hoverOpacity)
+    color: focused ? Theme.primaryContainer : Theme.surfaceHighest
+    hoverColor: Qt.alpha(focused ? Theme.onPrimaryContainer : Theme.onSurface, Tokens.hoverOpacity)
     activeFocusOnTab: true
 
     Accessible.role: Accessible.Button
@@ -25,7 +25,7 @@ Pressable {
     StateLayer {
         anchors.fill: parent
         radius: parent.radius
-        color: item.focused ? Theme.onSecondaryContainer : Theme.onSurface
+        color: item.focused ? Theme.onPrimaryContainer : Theme.onSurface
         focused: item.activeFocus
     }
 
@@ -33,9 +33,9 @@ Pressable {
         id: glyph
 
         anchors.centerIn: parent
-        width: 36
-        height: 36
-        sourceSize: Qt.size(72, 72)
+        width: 32
+        height: 32
+        sourceSize: Qt.size(64, 64)
         fillMode: Image.PreserveAspectFit
         source: item.icon.length > 0 ? "image://appicon/" + item.icon : ""
         visible: status === Image.Ready
@@ -46,18 +46,18 @@ Pressable {
         visible: !glyph.visible
         text: item.name.length > 0 ? item.name.charAt(0).toUpperCase() : ""
         font: Type.title
-        color: item.focused ? Theme.onSecondaryContainer : Theme.onSurfaceVariant
+        color: item.focused ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
     }
 
     Rectangle {
         visible: item.running
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 4
+        anchors.bottomMargin: 5
         width: item.focused ? 16 : 6
         height: 4
         radius: 2
-        color: Theme.primary
+        color: item.focused ? Theme.onPrimaryContainer : Theme.primary
 
         Behavior on width {
             NumberAnimation {
