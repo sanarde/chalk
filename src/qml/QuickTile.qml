@@ -11,6 +11,7 @@ Pressable {
     property string subtitle
     property bool checked: false
     property bool compact: false
+    property bool informational: false
     readonly property color contentColor: checked ? Theme.onPrimary : Theme.onSurface
 
     implicitWidth: compact ? 64 : 156
@@ -18,7 +19,9 @@ Pressable {
     radius: height / 2
     hoverColor: Qt.alpha(contentColor, Tokens.hoverOpacity)
     color: checked ? Theme.primary : Theme.surfaceHighest
-    activeFocusOnTab: true
+    activeFocusOnTab: !informational
+    enabled: !informational
+    opacity: 1
 
     Accessible.role: Accessible.CheckBox
     Accessible.name: title

@@ -59,36 +59,14 @@ PopupWindow {
                 }
             }
 
-            Rectangle {
-                visible: popup.settings.batteryPercent >= 0
+            Text {
+                visible: popup.settings.wifiAvailable
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                width: batteryRow.implicitWidth + 24
-                height: 32
-                radius: 16
-                color: Theme.secondaryContainer
-
-                Row {
-                    id: batteryRow
-
-                    anchors.centerIn: parent
-                    spacing: 6
-
-                    Icon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: "battery_full"
-                        filled: popup.settings.batteryCharging
-                        color: Theme.onSecondaryContainer
-                        font.pixelSize: 20
-                    }
-
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: popup.settings.batteryPercent + "%"
-                        font: Type.label
-                        color: Theme.onSecondaryContainer
-                    }
-                }
+                text: !popup.settings.wifiEnabled ? qsTr("Wi-Fi off")
+                    : (popup.settings.wifiName || qsTr("Not connected"))
+                font: Type.label
+                color: Theme.onSurfaceVariant
             }
         }
 
@@ -114,12 +92,10 @@ PopupWindow {
             spacing: 8
 
             QuickTile {
-                width: content.width - 72
+                compact: true
                 visible: popup.settings.wifiAvailable
                 icon: popup.settings.wifiEnabled ? "wifi" : "wifi_off"
                 title: qsTr("Wi-Fi")
-                subtitle: !popup.settings.wifiEnabled ? qsTr("Off")
-                    : (popup.settings.wifiName || qsTr("Not connected"))
                 checked: popup.settings.wifiEnabled
                 onClicked: popup.settings.setWifiEnabled(!popup.settings.wifiEnabled)
             }
@@ -132,26 +108,37 @@ PopupWindow {
                 checked: !popup.settings.muted
                 onClicked: popup.settings.toggleMute()
             }
+
+            QuickTile {
+                width: content.width - (popup.settings.wifiAvailable ? 72 : 0) - (popup.settings.audioAvailable ? 72 : 0)
+                icon: popup.notifications.doNotDisturb ? "notifications_off" : "notifications"
+                title: qsTr("Do not disturb")
+                subtitle: popup.notifications.doNotDisturb ? qsTr("On") : qsTr("Off")
+                checked: popup.notifications.doNotDisturb
+                onClicked: popup.notifications.doNotDisturb = !popup.notifications.doNotDisturb
+            }
         }
 
         Row {
             spacing: 8
 
             QuickTile {
-                compact: true
-                icon: popup.notifications.doNotDisturb ? "notifications_off" : "notifications"
-                title: qsTr("Do not disturb")
-                checked: popup.notifications.doNotDisturb
-                onClicked: popup.notifications.doNotDisturb = !popup.notifications.doNotDisturb
-            }
-
-            QuickTile {
-                width: content.width - 72
+                width: popup.settings.batteryPercent >= 0 ? (content.width - 8) / 2 : content.width
                 icon: Theme.dark ? "dark_mode" : "light_mode"
                 title: qsTr("Dark theme")
                 subtitle: Theme.dark ? qsTr("On") : qsTr("Off")
                 checked: Theme.dark
                 onClicked: Theme.mode = Theme.dark ? Theme.Light : Theme.Dark
+            }
+
+            QuickTile {
+                width: (content.width - 8) / 2
+                visible: popup.settings.batteryPercent >= 0
+                icon: "battery_full"
+                title: qsTr("Battery")
+                subtitle: popup.settings.batteryPercent + "%" + (popup.settings.batteryCharging ? " " + qsTr("Charging") : "")
+                checked: popup.settings.batteryCharging
+                informational: true
             }
         }
     }
